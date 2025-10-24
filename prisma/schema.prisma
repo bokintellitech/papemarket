@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String    @id @default(uuid())
+  email     String    @unique
+  name      String?
+  phone     String?
+  role      Role      @default(CUSTOMER)
+  stores    Store[]   @relation("OwnerStores")
+  createdAt DateTime  @default(now())
+}
+
+model Store {
+  id           String      @id @default(uuid())
+  name         String
+  description  String?
+  address      String?
+  lat          Float?
+  lng          Float?
+  phoneWhatsapp String?
+  plan         PlanType     @default(FREE)
+  ownerId      String
+  owner        User         @relation("OwnerStores", fields: [ownerId], references: [id])
+  products     Product[]
+  coupons      Coupon[]
+  customers    Customer[]
+  visits       Visit[]
+  createdAt    DateTime     @default(now())
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  storeId     String
+  store       Store    @relation(fields: [storeId], references: [id])
+  name        String
+  description String?
+  price       Float
+  stock       Int
+  imageUrl    String?
+  category    String?
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model Coupon {
+  id          String   @id @default(uuid())
+  storeId     String
+  store       Store    @relation(fields: [storeId], references: [id])
+  code        String
+  discount    Float
+  expiresAt   DateTime
+  usageLimit  Int?
+  createdAt   DateTime @default(now())
+}
+
+model Customer {
+  id          String   @id @default(uuid())
+  storeId     String
+  store       Store    @relation(fields: [storeId], references: [id])
+  name        String
+  email       String?
+  phone       String?
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model Visit {
+  id          String   @id @default(uuid())
+  storeId     String
+  store       Store    @relation(fields: [storeId], references: [id])
+  type        VisitType
+  meta        Json?
+  createdAt   DateTime @default(now())
+}
+
+enum Role {
+  OWNER
+  CUSTOMER
+  ADMIN
+}
+
+enum PlanType {
+  FREE
+  PREMIUM
+}
+
+enum VisitType {
+  VIEW
+  CATALOG_CLICK
+  WHATSAPP_CLICK
+}
