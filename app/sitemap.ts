@@ -1,8 +1,8 @@
 import { createClientServer } from "@/lib/auth"
 
 export default async function sitemap() {
-  const supabase = createClientServer()
-  const { data: stores } = await supabase.from("Store").select("id, name, updatedAt:createdAt")
+  const supabase = await createClientServer()
+  const { data: stores } = await supabase.from("Store").select("id, name, createdAt, updatedAt:createdAt")
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL
 
   const urls = [

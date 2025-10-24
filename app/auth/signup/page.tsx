@@ -17,7 +17,7 @@ export default function SignupPage() {
     const { error } = await supabase.auth.signUp({ email, password })
     setLoading(false)
     if (error) setError(error.message)
-    else router.push("/login")
+    else router.push("./login")
   }
 
   return (
@@ -51,7 +51,7 @@ export default function SignupPage() {
       </form>
       <p className="text-sm text-gray-600 mt-4">
         ¿Ya tienes cuenta?{" "}
-        <a href="/login" className="text-pink-500 hover:underline">
+        <a href="./login" className="text-pink-500 hover:underline">
           Inicia sesión
         </a>
       </p>

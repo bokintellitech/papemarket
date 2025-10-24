@@ -1,23 +1,38 @@
-import { createClientServer } from "@/lib/auth"
+// app/stores/page.tsx
 import Link from "next/link"
+import { createClientServer } from "@/lib/auth"
 
 export default async function StoresPage() {
-  const supabase = createClientServer()
-  const { data: { user } } = await supabase.auth.getUser()
+  // crea el cliente server correctly
+  const supabase = await createClientServer()
+
+  // obtén el user de forma segura
+  const { data: userData, error: userError } = await supabase.auth.getUser()
+
+  const user = userData?.user ?? null
+
+  if (userError) {
+    console.error("Error al obtener user desde supabase.auth.getUser():", userError)
+  }
 
   if (!user) {
     return (
       <div className="text-center mt-20 text-gray-600">
         Debes iniciar sesión para ver tus papelerías.
-        <Link href="/login" className="text-pink-500 block mt-2">Ir al login</Link>
+        <Link href="auth/login" className="text-pink-500 block mt-2">Ir al login</Link>
       </div>
     )
   }
 
-  const { data: stores } = await supabase
+  // Si llegamos aquí, el user existe — ahora traemos las stores
+  const { data: stores, error: storesError } = await supabase
     .from("Store")
     .select("*")
-    .eq("ownerId", user.id)
+    .eq("owner_id", user.id)
+
+  if (storesError) {
+    console.error("Error al consultar Store:", storesError)
+  }
 
   return (
     <section className="max-w-4xl mx-auto mt-10">
@@ -33,7 +48,7 @@ export default async function StoresPage() {
 
       {stores?.length ? (
         <ul className="space-y-4">
-          {stores.map((store) => (
+          {stores.map((store: any) => (
             <li
               key={store.id}
               className="bg-white p-4 rounded-xl shadow hover:shadow-md flex justify-between"

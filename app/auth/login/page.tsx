@@ -1,11 +1,13 @@
 "use client"
 
 import { useState } from "react"
-import { supabase } from "@/lib/supabaseClient"
 import { useRouter } from "next/navigation"
+import { supabase } from "@/lib/supabaseClient"
+import { createClientBrowser } from "@/lib/CreateClientBrowser"
 
-export default function LoginPage() {
+export default function LoginForm() {
   const router = useRouter()
+  const supabase = createClientBrowser()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
@@ -13,11 +15,19 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    setLoading(true)
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
-    setLoading(false)
-    if (error) setError(error.message)
-    else router.push("/stores")
+    setError("")
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    })
+
+    if (error) {
+      setError(error.message)
+      return
+    }
+
+    // Redirigir al dashboard o stores
+    router.push("/stores")
   }
 
   return (
@@ -30,7 +40,7 @@ export default function LoginPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="w-full border border-gray-300 rounded-lg p-2"
+          className="w-full border border-gray-300 rounded-lg p-2 font-color-black"
         />
         <input
           type="password"
@@ -38,7 +48,7 @@ export default function LoginPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          className="w-full border border-gray-300 rounded-lg p-2"
+          className="w-full border border-gray-300 rounded-lg p-2 font-color-black"
         />
         <button
           type="submit"
@@ -51,7 +61,7 @@ export default function LoginPage() {
       </form>
       <p className="text-sm text-gray-600 mt-4">
         ¿No tienes cuenta?{" "}
-        <a href="/signup" className="text-yellow-500 hover:underline">
+        <a href="./signup" className="text-yellow-500 hover:underline">
           Regístrate
         </a>
       </p>
